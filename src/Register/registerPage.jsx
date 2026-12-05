@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logoImage from "../assets/5539745.png";
 import { API_BASE_URL } from "../config/api";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 
 function RegisterPage() {
   const [username, setUsername] = useState("");
@@ -129,6 +130,10 @@ function RegisterPage() {
             {loading ? "Creating Account..." : "Sign Up"}
           </button>
         </form>
+
+        <div className="w-full max-w-sm">
+          <GoogleAuthButton />
+        </div>
 
         {/* ERROR/SUCCESS MESSAGE */}
         {message && (

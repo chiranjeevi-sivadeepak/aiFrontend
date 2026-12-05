@@ -2,22 +2,25 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import logoImage from "../assets/5539745.png";
 import { API_BASE_URL } from "../config/api";
+import GoogleAuthButton from "../components/GoogleAuthButton";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-    const [searchParams] = useSearchParams();
-
+  const [searchParams] = useSearchParams();
 
   const navigate = useNavigate();
 
-  /* ================= GOOGLE LOGIN ================= */
-  const googleLogin = () => {
-    window.location.href = `${API_BASE_URL}/api/auth/google`;
-  };
-
+  useEffect(() => {
+    const error = searchParams.get("error");
+    if (error === "google_not_configured") {
+      setMessage("Google sign-in is not configured on the server yet.");
+    } else if (error === "google") {
+      setMessage("Google sign-in failed. Please try again.");
+    }
+  }, [searchParams]);
 
   /* ================= EMAIL / PASSWORD LOGIN ================= */
   const handleSubmit = async (e) => {
@@ -114,15 +117,7 @@ function LoginPage() {
             />
           </div>
 
-          {/* GOOGLE BUTTON */}
-          <button
-            type="button"
-            onClick={googleLogin}
-            className="w-full mt-4 py-3 rounded-xl font-semibold text-white
-                       bg-red-600 hover:bg-red-500 transition"
-          >
-            Continue with Google
-          </button>
+          <GoogleAuthButton />
 
           {/* LOGIN BUTTON */}
           <button

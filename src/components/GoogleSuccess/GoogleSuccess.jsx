@@ -24,7 +24,7 @@ function GoogleSuccess() {
         navigate("/home", { replace: true });
       })
       .catch(() => {
-        navigate("/login");
+        navigate("/login?error=google", { replace: true });
       });
   }, []);
 
