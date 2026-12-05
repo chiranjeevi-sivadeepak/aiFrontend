@@ -1,15 +1,25 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import logoImage from "../assets/5539745.png";
+import { API_BASE_URL } from "../config/api";
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+    const [searchParams] = useSearchParams();
+
 
   const navigate = useNavigate();
 
+  /* ================= GOOGLE LOGIN ================= */
+  const googleLogin = () => {
+    window.location.href = `${API_BASE_URL}/api/auth/google`;
+  };
+
+
+  /* ================= EMAIL / PASSWORD LOGIN ================= */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
@@ -21,11 +31,15 @@ function LoginPage() {
 
     setLoading(true);
     try {
-      const res = await fetch("https://aibackend-la7w.onrender.com/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      const res = await fetch(
+        `${API_BASE_URL}/api/auth/login`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
       const data = await res.json();
 
@@ -34,11 +48,9 @@ function LoginPage() {
         return;
       }
 
-      // ✅ store user + token
-      sessionStorage.setItem("token", data.token);
+      // ✅ Store user (JWT is in cookie if backend sets it)
       sessionStorage.setItem("user", JSON.stringify(data.user));
 
-      // 🔔 dispatch event to notify App.jsx of login
       window.dispatchEvent(new Event("user-login"));
 
       navigate("/home", { replace: true });
@@ -102,7 +114,17 @@ function LoginPage() {
             />
           </div>
 
-          {/* BUTTON */}
+          {/* GOOGLE BUTTON */}
+          <button
+            type="button"
+            onClick={googleLogin}
+            className="w-full mt-4 py-3 rounded-xl font-semibold text-white
+                       bg-red-600 hover:bg-red-500 transition"
+          >
+            Continue with Google
+          </button>
+
+          {/* LOGIN BUTTON */}
           <button
             type="submit"
             disabled={loading}

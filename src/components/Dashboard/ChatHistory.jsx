@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { API_BASE_URL } from "../../config/api";
 
 const ChatHistory = () => {
   const [history, setHistory] = useState([]);
@@ -12,7 +13,7 @@ const ChatHistory = () => {
   useEffect(() => {
     const fetchHistory = async () => {
       try {
-        const res = await fetch("https://aibackend-la7w.onrender.com/api/chat/history");
+        const res = await fetch(`${API_BASE_URL}/api/chat/history`);
         const data = await res.json();
         const sortedData = data.sort((a, b) => new Date(b.lastTime) - new Date(a.lastTime));
         setHistory(sortedData);
@@ -28,7 +29,7 @@ const ChatHistory = () => {
   const handleViewSession = async (sessionId) => {
     try {
       setSelectedSessionId(sessionId);
-      const res = await fetch(`https://aibackend-la7w.onrender.com/api/chat/messages/${sessionId}`);
+      const res = await fetch(`${API_BASE_URL}/api/chat/messages/${sessionId}`);
       const data = await res.json();
       setSessionMessages(Array.isArray(data) ? data : []);
       setShowMobileList(false);
@@ -40,7 +41,7 @@ const ChatHistory = () => {
   const handleDeleteSession = async (sessionId) => {
     if (!window.confirm("Delete this conversation?")) return;
     try {
-      const res = await fetch(`https://aibackend-la7w.onrender.com/api/chat/history/${sessionId}`, { method: "DELETE" });
+      const res = await fetch(`${API_BASE_URL}/api/chat/history/${sessionId}`, { method: "DELETE" });
       if (res.ok) {
         setHistory(history.filter((h) => h._id !== sessionId));
         if (selectedSessionId === sessionId) {

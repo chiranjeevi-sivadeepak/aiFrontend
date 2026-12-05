@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { io } from "socket.io-client";
+import GoogleSuccess from "./components/GoogleSuccess/GoogleSuccess";
+import { API_BASE_URL } from "./config/api";
 
 import LoginPage from "./Login/loginPage";
 import RegisterPage from "./Register/registerPage";
@@ -58,7 +60,7 @@ function App() {
     // Prevent duplicate sockets
     if (socketRef.current) return;
 
-    const s = io("https://aibackend-la7w.onrender.com", {
+    const s = io(API_BASE_URL, {
       transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -69,7 +71,7 @@ function App() {
       console.log("🟢 Socket connected:", s.id);
 
       s.emit("register-user", {
-        username: user.username,
+        username: user.username || user.email || user.id,
       });
     });
 
@@ -110,6 +112,8 @@ function App() {
             isReady ? (user ? <Navigate to="/home" /> : <RegisterPage />) : null
           }
         />
+        <Route path="/google-success" element={<GoogleSuccess />} />
+
 
         <Route
           path="/home"

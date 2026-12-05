@@ -3,6 +3,7 @@ import Header from "./Header";
 import EmojiPicker from "emoji-picker-react";
 import ClientOverview from "./ClientOverview";
 import ChatHistory from "./ChatHistory";
+import { API_BASE_URL } from "../../config/api";
 
 function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
   const [messages, setMessages] = useState([]);
@@ -12,6 +13,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
   const [connectedUsers, setConnectedUsers] = useState([]);
   
   const GROUP_SESSION_ID = "GROUP_CHAT"; 
+  const currentUsername = user?.username || user?.email || user?.id;
 
   const [selectedFile, setSelectedFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
@@ -24,11 +26,11 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
   useEffect(() => {
     const fetchGroupHistory = async () => {
       try {
-        const res = await fetch("https://aibackend-la7w.onrender.com/api/chat/group-history");
+        const res = await fetch(`${API_BASE_URL}/api/chat/group-history`);
         const data = await res.json();
         const formattedMessages = data.map(msg => ({
           ...msg,
-          isMe: msg.from === user.username
+          isMe: msg.from === currentUsername
         }));
         setMessages(formattedMessages);
       } catch (err) {
@@ -39,7 +41,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
     if (activeTab === "group" && user) {
       fetchGroupHistory();
     }
-  }, [activeTab, user]);
+  }, [activeTab, currentUsername, user]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -53,7 +55,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
         setMessages((prev) => {
           const exists = prev.find(m => m._id === msg._id);
           if (exists) return prev;
-          return [...prev, { ...msg, isMe: msg.from === user.username }];
+          return [...prev, { ...msg, isMe: msg.from === currentUsername }];
         });
       }
     };
@@ -63,7 +65,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
     socket.on("stop-typing", () => setTypingUser(null));
     socket.on("connected-users", (users) => setConnectedUsers(users));
     
-    socket.emit("register-user", { username: user.username });
+    socket.emit("register-user", { username: currentUsername });
     
     return () => {
       socket.off("message", onMessage);
@@ -71,7 +73,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
       socket.off("stop-typing");
       socket.off("connected-users");
     };
-  }, [socket, user]);
+  }, [currentUsername, socket, user]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -106,7 +108,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
     if (!inputText.trim() && !filePreview) return;
 
     const messageData = {
-      from: user.username,
+      from: currentUsername,
       text: inputText.trim(), // Can be empty string now
       sessionId: GROUP_SESSION_ID,
       file: filePreview, 
@@ -128,7 +130,7 @@ function MainContent({ activeTab, user, socket, setIsSidebarOpen }) {
 
   const handleTyping = (e) => {
     setInputText(e.target.value);
-    socket.emit("typing", { username: user.username });
+    socket.emit("typing", { username: currentUsername });
     clearTimeout(typingTimeoutRef.current);
     typingTimeoutRef.current = setTimeout(() => socket.emit("stop-typing"), 1000);
   };
